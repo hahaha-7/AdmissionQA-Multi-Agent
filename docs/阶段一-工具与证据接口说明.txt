@@ -1,0 +1,44 @@
+阶段①：业务基线工具与统一证据接口（2026-12-10）
+
+状态：四类工具的第一阶段验收通过。阶段②任务条件契约尚未开始；阶段③适用范围检索/裁决与阶段④机制效果验证未完成。
+
+本阶段改变实际项目src节点，不再只在实验适配器中提供计划数据。
+新增src/evidence_gateway.py作为官方资料快照只读工具。默认使用experiments/admissions_qa/evidence/official_knowledge.sqlite，包含分数253条、计划983条、章程67条、专业介绍35条。未改写该快照或原admissions.db。
+
+接入内容：
+1. SQL节点读取真实admission_scores和admission_plans两张表的结构，明确planned_count与admitted_count分别代表计划人数和实际录取人数。明确的完整实体采用精确匹配，返回fact_id及查询字段。
+2. 工具层以SQLite只读连接、query_only和authorizer执行查询。多语句、写入及非业务表访问被拒绝；没有逐条来源ID或返回值与源事实不符时标记unverified_result。聚合或未知计算列暂不作为已核验事实。
+3. 查空保留no_records并结束该项工具调用，不再触发删减年度、省份等条件的“放宽查找”。SQL语法/来源ID错误仍最多修复3次。
+4. RAG节点接入官方章程与专业介绍文本，使用普通BM25基线，不再默认依赖无官方来源字段的旧生成式问答语料。本轮没有实现向量混合检索、重排序、按年度/专业的自动条件过滤或冲突裁决，不将这些能力写成已完成。
+5. AgentState新增可累计的tool_evidence字段，SQL与RAG都返回同一证据结构；原past_steps接口保持可用。汇总提示增加对证据状态、来源ID、URL、发布日期与招生年度的区分要求。
+
+统一结构official_evidence_v1：
+tool/status/records/evidence/issues/snapshot。
+每条evidence包含evidence_id、kind、原始content、source与applicability。
+source保留source_id、url、sha256、published_date、retrieved_at_utc和locator。
+applicability保留招生年度、省份、科类、专业、招生类别和批次；未声明字段保留为未声明，不自动解释成不限。
+专业介绍页面的发布日期不作为招生年度；核验来源哈希不等于核验现行有效性，human_verified和current_effectiveness_verified均保持false。
+文本candidates_returned只表示检索候选，不能作为已通过语义支持检查或已完成冲突消解的标志。
+
+本轮实际验收：
+- 分数工具：2024年安徽历史类英语，485分，对应scores_2024_attachment_11:F013。
+- 计划工具：2026年安徽历史类英语，3人，对应plans_2026_outside:F005；精确查询没有把商务英语一起返回。
+- 政策工具：实际检索到charter_2026:F008预留计划条款。
+- 专业介绍工具：实际检索到professional_i25800:F001计算机科学与技术存档介绍。
+- 对1338条事实逐条核对来源ID、URL和源哈希。
+- SQL/RAG实际节点返回一致证据格式，空结果不放宽条件。
+- 原生src.graph.app在规划、SQL生成、汇总使用测试替身时，实际执行只读SQL和文本检索，保留2份tool_evidence。该检查只证明接线和状态累计，不证明真实LLM的规划或回答准确率。
+
+检查结果：新增9项测试与旧实验242项测试全部通过，共251项；本轮模型API调用0，训练0。没有把旧18例受控结果重算成原生系统准确率，也没有开启候选绑定模型。
+
+修改前后源码、工具完整返回和哈希清单：
+C:\Users\ha'ha'ha\Documents\Codex\2026-12-02\new-chat\phase1-baseline-20261210-01
+before保存原src/state.py及三个节点文件；after保存新源码。旧实验结果和模型权重不改写。
+旧18例脚本锁定旧源码；重放旧基线应使用before源码的隔离副本。不得直接绕过哈希校验，把新节点的结果与旧适配结果混为同一版本。
+
+运行检查：
+在项目根目录运行python -B -m unittest discover -s tests -p test_evidence_gateway_phase1.py。
+运行scripts/verify_evidence_baseline.py --output-dir <新的输出目录>可重新执行四类工具验收，拒绝覆盖已有结果。
+已有服务进程需要重启后加载新源码，本轮没有擅自重启用户服务。
+
+下一步只进入阶段②：为真正执行请求保留原文依据和身份，支持年度/专业集合与比较项，明确缺失条件。先修复B18-13比较项覆盖和B18-17背景提及误对齐。按知识类型/适用范围过滤与显式裁决保持阶段③独立版本；不继续教师重建或参数保持实验。

@@ -1,0 +1,109 @@
+{
+  "question": "海棠组为2024年江苏物理类计算机科学与技术；松风组为2025年安徽物理类计算机科学与技术。海棠组和松风组的最低录取分分别给出",
+  "conditions": [
+    {
+      "id": "0_year",
+      "field": "year",
+      "values": [
+        "2024"
+      ],
+      "start": 4,
+      "end": 8
+    },
+    {
+      "id": "0_province",
+      "field": "province",
+      "values": [
+        "江苏"
+      ],
+      "start": 9,
+      "end": 11
+    },
+    {
+      "id": "0_subject_track",
+      "field": "subject_track",
+      "values": [
+        "物理"
+      ],
+      "start": 11,
+      "end": 14
+    },
+    {
+      "id": "0_major",
+      "field": "major",
+      "values": [
+        "计算机科学与技术"
+      ],
+      "start": 14,
+      "end": 22
+    },
+    {
+      "id": "1_year",
+      "field": "year",
+      "values": [
+        "2025"
+      ],
+      "start": 27,
+      "end": 31
+    },
+    {
+      "id": "1_province",
+      "field": "province",
+      "values": [
+        "安徽"
+      ],
+      "start": 32,
+      "end": 34
+    },
+    {
+      "id": "1_subject_track",
+      "field": "subject_track",
+      "values": [
+        "物理"
+      ],
+      "start": 34,
+      "end": 37
+    },
+    {
+      "id": "1_major",
+      "field": "major",
+      "values": [
+        "计算机科学与技术"
+      ],
+      "start": 37,
+      "end": 45
+    }
+  ],
+  "tasks": [
+    {
+      "id": "t1",
+      "target": "admission_min",
+      "start": 54,
+      "end": 59,
+      "accepted_fields": [
+        "year",
+        "province",
+        "subject_track",
+        "major"
+      ],
+      "required": [
+        "year",
+        "province",
+        "subject_track",
+        "major"
+      ],
+      "single_valued": [
+        "year",
+        "province",
+        "subject_track",
+        "major"
+      ],
+      "depends_on": []
+    }
+  ],
+  "id": "IG01",
+  "origin": "AI_authored_official_source_grounded_integration_case",
+  "human_reviewed": false,
+  "upstream_annotation": "construction_proposal",
+  "split": "development_acceptance_not_test"
+}
